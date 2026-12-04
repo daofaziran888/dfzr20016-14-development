@@ -151,3 +151,214 @@ body {
   --accent: #574683;
   background: #f4f1f6;
 }
+
+/* ===== 撤销复核凭据 / 回执 / 重算（本次新增） ===== */
+:root {
+  --danger: #a22b28;
+  --danger-soft: #fbeceb;
+  --ok: #166554;
+  --ok-soft: #e7f2ee;
+  --warn: #bc7223;
+  --warn-soft: #fbf1e4;
+}
+h3 {
+  font-size: 16px;
+  margin: 14px 0 8px;
+}
+.id-badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: #ece8f6;
+  border-radius: 999px;
+  padding: 2px 10px;
+  vertical-align: middle;
+}
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+button.danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+button.danger.secondary {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid #e3b7b4;
+}
+button.danger:disabled {
+  opacity: 0.55;
+}
+.review-state {
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.state-confirmed {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.state-revoked {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.state-pending {
+  background: #f1f3f2;
+  color: var(--muted);
+}
+.revoke-panel {
+  border: 1px dashed #d8a7a4;
+  background: #fff7f6;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+.deliver-panel {
+  background: var(--warn-soft);
+  border: 1px solid #ecd3b4;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  align-items: center;
+}
+.credential-box,
+.credential-card {
+  border: 1px solid #cdbfe6;
+  background: #f6f3fc;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+.credential-card {
+  border-top: 1px solid var(--line);
+}
+#credentials article:first-child {
+  border-top: 0;
+}
+.credential-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.credential-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+.credential-text {
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.card-controls {
+  margin-top: 8px;
+}
+.feedback-text {
+  font-weight: 600;
+}
+.machine-line {
+  font-size: 13px;
+  color: var(--muted);
+}
+.review-badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ok);
+  background: var(--ok-soft);
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin: 4px 0;
+}
+.review-badge.badge-revoked {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.source-list {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.source-list.compact {
+  margin-top: 8px;
+}
+.source-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #fbfdfc;
+}
+.source-row.is-revoked {
+  border-color: #e3b7b4;
+  background: var(--danger-soft);
+  opacity: 0.85;
+}
+.source-body {
+  flex: 1 1 260px;
+  overflow-wrap: anywhere;
+}
+.tag {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.tag-builtin {
+  background: #e8eef0;
+  color: #41565b;
+}
+.tag-review {
+  background: #ece8f6;
+  color: var(--accent);
+}
+.tag-revoked {
+  background: var(--danger);
+  color: #fff;
+}
+.change-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.change {
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+}
+.change-evidence_revoked {
+  background: var(--danger-soft);
+  border-color: #e3b7b4;
+  color: #7c1f1c;
+}
+.change-evidence_added {
+  background: var(--ok-soft);
+  border-color: #b9d8cf;
+  color: var(--ok);
+}
+.recompute-head {
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  .source-row {
+    flex-direction: column;
+  }
+}

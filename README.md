@@ -79,3 +79,33 @@ npm run dev
 ## 工作台使用
 
 分类器在本机用带标签的反馈样本构建 TF-IDF 向量，按余弦相似度寻找邻近样本。样本不足或类别分数接近时转人工复核，复核记录会进入后续预测。无需模型密钥。
+
+浏览器打开前端根路径会自动跳到分拣台首页 `/desk/index.html`（`frontend/public/desk/`），它直接使用 `/api/triage/*` 与独立的 `runtime/triage.sqlite3`。
+
+### 撤销复核凭据
+
+客服在分拣台首页把主题点错后，可以撤销**指定的那一笔人工确认**：
+
+- 每条反馈（`feedback` 表，编号即页面上的 `#id`）的每次「保存复核」都会追加一条 `review_decisions` 复核决定；撤销只把该决定置为 `已撤销`，并签发唯一撤销凭据（`revocation_credentials`，编号形如 `RVK-0012-D000002`）。
+- 撤销后原反馈的 `reviewed` 清空、恢复为「可再办」，可凭凭据回到同一编号重新确认（产生新决定）；原机器建议 `suggested/score/example` 与命中样本始终保留在反馈上。
+- 同一决定重复撤销幂等返回同一凭据，凭据只登记一次；同文的其他已确认反馈（如更早的 8 号 `账户登录`）是独立来源，不受影响。
+- 每次预测在受理时冻结 `prediction_receipts` 取样回执：实际使用的内置样本与人工复核来源（编号、决定号、当时主题、状态）。旧预测永远保留当时回显，查看详情时的重算结果单独返回、不覆盖冻结结果。
+- 预测只采用 `active` 的复核决定；撤销状态落库，服务重启后依然生效。撤销前已受理但未交付的预测，可按回执用原取样交付，或先查看证据撤销原因再按当前有效来源重算交付；撤销完成后受理的预测只关联仍有效来源。
+
+主要接口：
+
+```text
+POST /api/triage/predict              # 预测并交付（响应含 receipt/sources）
+POST /api/triage/predictions/accept  # 只受理、冻结回执，不交付
+GET  /api/triage/recent               # 近期反馈（含复核状态与凭据）
+GET  /api/triage/{id}                # 反馈详情：决定历史、凭据、回执、当前重算
+POST /api/triage/{id}/review         # 保存人工确认
+POST /api/triage/{id}/revoke         # 撤销该编号当前确认，签发凭据（幂等）
+POST /api/triage/reviews/{decision_id}/revoke  # 按决定编号撤销
+GET  /api/triage/revocations         # 全部撤销凭据
+GET  /api/triage/revocations/{code}  # 凭据核对（含关联详情）
+POST /api/triage/{id}/recompute      # 按当前有效来源重算（不落库）
+POST /api/triage/{id}/deliver        # 交付受理中预测：mode=original|recompute
+```
+
+端到端场景与不变量见 `backend/tests/test_revocation_scenario.py`（8 号同文独立来源、12 号撤销凭据、13 号回执/重算、14 号撤销后取样、重启持久化、重复撤销幂等、12 号重新确认）。

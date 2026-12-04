@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#166554"><title>客服意图自动分拣台</title><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/inquiry">业务模块</a><h1>客服意图自动分拣台</h1><p>输入一条反馈，核对相近样本，复核后用于后续分类。</p></header>
+</head><body><main><header><a href="/inquiry">业务模块</a><h1>客服意图自动分拣台</h1><p>输入一条反馈，核对相近样本，复核后用于后续分类；点错主题可用撤销复核凭据撤回这笔确认，系统按仍有效的样本重新判断。</p></header>
 <output id="status" aria-live="polite"></output><section>
   <h2>分析反馈</h2>
   <form id="form">
@@ -17,16 +17,62 @@
   </form>
 </section>
 <section id="result" hidden>
-  <h2>本条判断</h2>
+  <h2>本条判断 <span id="result-id" class="id-badge"></span></h2>
   <p id="prediction"></p>
   <p id="example"></p>
+  <p id="review-state" class="review-state"></p>
+
+  <div id="deliver-panel" class="controls deliver-panel" hidden>
+    <p class="hint">该预测在证据变动前已受理并冻结取样回执，最终建议尚未交付。可按原回执继续，或先核对证据撤销说明再重算交付。</p>
+    <button type="button" id="deliver-original" class="secondary" data-testid="deliver-original">按回执原取样交付</button>
+    <button type="button" id="deliver-recompute" data-testid="deliver-recompute">按当前证据重算交付</button>
+  </div>
+
   <form id="review">
-    <label>人工确认的主题<select id="label"></select></label
-    ><button>保存复核</button>
+    <label>人工确认的主题<select id="label"></select></label>
+    <div class="controls">
+      <button type="submit" data-testid="submit-review">保存复核</button>
+      <button type="button" id="open-revoke" class="danger secondary" data-testid="open-revoke" hidden>撤销这次确认</button>
+    </div>
   </form>
+
+  <form id="revoke-panel" class="revoke-panel" data-testid="revoke-panel" hidden>
+    <label
+      >撤销原因（可选）<input
+        id="revoke-reason"
+        maxlength="200"
+        placeholder="例如：客服点错主题，正确应为账户登录"
+        data-testid="revoke-reason-input"
+      /></label>
+    <div class="controls">
+      <button type="submit" class="danger" data-testid="revoke-confirm">确认撤销并签发凭据</button>
+      <button type="button" id="cancel-revoke" class="secondary" data-testid="revoke-cancel">取消</button>
+    </div>
+    <p class="hint">撤销状态只作用于当前这笔复核决定；原机器建议及命中的例子仍保留在这条反馈上，同文的其他已确认来源（如更早的 8 号）仍是独立证据，不会消失。</p>
+  </form>
+
+  <div id="credential-box" class="credential-box" hidden></div>
+
+  <details id="receipt-wrap" open>
+    <summary>取样回执：下一次复核要分得清实际用了什么</summary>
+    <div id="receipt" data-testid="receipt"></div>
+  </details>
+
+  <div id="recompute-wrap">
+    <h3>按当前仍有效来源重新判断</h3>
+    <div class="controls">
+      <button type="button" id="recompute-btn" class="secondary" data-testid="recompute-btn">重新计算</button>
+    </div>
+    <div id="recompute" data-testid="recompute"></div>
+  </div>
 </section>
 <section>
   <h2>近期反馈</h2>
   <div id="items"></div>
+</section>
+<section>
+  <h2>撤销复核凭据</h2>
+  <p class="hint">每笔被撤销的人工确认对应唯一凭据；重复撤销只返回同一凭据、只记一次。凭凭据可回到对应编号重新确认。</p>
+  <div id="credentials" data-testid="credentials"></div>
 </section>
 </main><script type="module" src="./main.js"></script></body></html>
